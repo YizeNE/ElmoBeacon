@@ -59,8 +59,8 @@ func askCertConsent(ctx context.Context) (bool, error) {
 	return result == "Yes", nil
 }
 
-// SyncWithCapture 启动内置 HTTPS 抓包，等待游戏发起抽卡记录请求，
-// 捕获接口地址与访问令牌后直接从服务器同步抽卡记录。
+// SyncWithCapture 同步抽卡记录：优先复用本地缓存的接口凭证直接同步，
+// 凭证缺失或已被服务器拒绝时才启动内置 HTTPS 抓包获取新凭证。
 // 错误信息为稳定的前端映射码（capture.*）。
 func SyncWithCapture(ctx context.Context, uid uint64) (*SyncResult, error) {
 	if !captureActive.CompareAndSwap(false, true) {
@@ -85,6 +85,37 @@ func SyncWithCapture(ctx context.Context, uid uint64) (*SyncResult, error) {
 		captureMu.Unlock()
 		close(doneCh)
 	}()
+
+	// 优先使用 user 表中缓存的凭证，避免每次都依赖抓包
+	if cached, ok := loadUserToken(uid); ok {
+		emitSyncStatus(ctx, "sync.status.capture.usingCache")
+		log.Info().Str("server", cached.Server).Msg("trying cached token")
+
+		gameDataDir, err := GetGameDataDir(gameServer(cached.Server))
+		if err != nil {
+			log.Error().Err(err).Str("server", cached.Server).Msg("failed to get game data dir with cached token")
+			return nil, errors.New("capture.gamelog")
+		}
+		cachedInfo := &GameUserInfo{
+			Uid:             uid,
+			GameServer:      gameServer(cached.Server),
+			GameDataDir:     gameDataDir,
+			GameAccessToken: cached.Authorization,
+			GachaRecordUrl:  cached.URL,
+		}
+		result, err := SyncRecords(ctx, cachedInfo)
+		if err == nil {
+			return result, nil
+		}
+		if errors.Is(err, ErrTokenInvalid) {
+			// 凭证已失效：清除该用户的缓存并回退到抓包流程
+			log.Info().Uint64("uid", uid).Msg("cached token rejected, falling back to capture")
+			clearUserToken(uid)
+			emitSyncStatus(ctx, "sync.status.capture.tokenExpired")
+		} else {
+			return nil, err
+		}
+	}
 
 	// 正在准备抓包环境
 	emitSyncStatus(ctx, "sync.status.capture.preparing")
@@ -186,6 +217,11 @@ func SyncWithCapture(ctx context.Context, uid uint64) (*SyncResult, error) {
 	server, err := ServerFromGachaURL(captured.URL)
 	if err != nil {
 		return nil, errors.New("capture.unsupported")
+	}
+
+	// 把新凭证写入 user 表，下次同步直接复用，无需重复抓包
+	if err := saveUserToken(uid, string(server), captured.URL, captured.Authorization); err != nil {
+		log.Warn().Err(err).Msg("failed to save captured token to user")
 	}
 
 	gameDataDir, err := GetGameDataDir(server)

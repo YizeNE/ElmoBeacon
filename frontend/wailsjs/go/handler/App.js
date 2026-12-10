@@ -10,6 +10,10 @@ export function CancelUpdate() {
   return window['go']['handler']['App']['CancelUpdate']();
 }
 
+export function ClearTokenCache() {
+  return window['go']['handler']['App']['ClearTokenCache']();
+}
+
 export function DeleteUser(arg1) {
   return window['go']['handler']['App']['DeleteUser'](arg1);
 }

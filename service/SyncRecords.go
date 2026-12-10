@@ -14,6 +14,9 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
+// ErrTokenInvalid 表示接口凭证已被服务器拒绝，需要重新抓包获取新凭证。
+var ErrTokenInvalid = errors.New("capture.token")
+
 type SyncDiff struct {
 	PoolType int64
 	Count    int
@@ -99,6 +102,10 @@ func SyncRecords(ctx context.Context, gameUserInfo *GameUserInfo) (*SyncResult, 
 		for {
 			remoteRecordList, err := request.FetchGachaRecordList(gameUserInfo.GachaRecordUrl, gameUserInfo.GameAccessToken, next, poolType)
 			if err != nil {
+				if request.IsTokenError(err) {
+					log.Warn().Err(err).Int64("poolType", poolType).Msg("token rejected when sync records")
+					return nil, ErrTokenInvalid
+				}
 				log.Error().Err(err).Msg("failed to fetch gacha record list when sync records")
 				return nil, errors.New("Failed to fetch gacha record list")
 			}

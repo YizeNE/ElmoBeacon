@@ -9,6 +9,8 @@ export function CancelCapture():Promise<void>;
 
 export function CancelUpdate():Promise<void>;
 
+export function ClearTokenCache():Promise<void>;
+
 export function DeleteUser(arg1:number):Promise<void>;
 
 export function GetIcon(arg1:string):Promise<string>;

@@ -19,6 +19,11 @@ func (a *App) CancelCapture() {
 	service.CancelCapture()
 }
 
+// ClearTokenCache 清除本地缓存的抓包凭证，下次同步将重新抓包
+func (a *App) ClearTokenCache() error {
+	return service.ClearTokenCache()
+}
+
 // ImportRecords 导入外部抽卡记录
 func (a *App) ImportRecords(uid uint64, server string, importData service.ImportFile) (*service.ImportResult, error) {
 	importResult, err := service.ImportRecords(uid, server, importData)
