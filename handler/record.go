@@ -2,24 +2,21 @@ package handler
 
 import (
 	"ElmoBeacon/service"
-
-	"github.com/pkg/errors"
 )
 
-// SyncRecords 使用uid和文件路径进行同步
-func (a *App) SyncRecords(uid uint64, filePath string) (*service.SyncResult, error) {
-	gameUserInfo, err := service.GetUserInfo(uid, filePath)
-	if err != nil {
-		return nil, errors.Errorf("Failed to extract game user information")
-	}
-
-	// 调用service.SyncRecords进行同步
-	syncResult, err := service.SyncRecords(a.ctx, gameUserInfo)
+// SyncRecords 通过内置 HTTPS 抓包获取游戏凭证后，从服务器同步抽卡记录
+func (a *App) SyncRecords(uid uint64) (*service.SyncResult, error) {
+	syncResult, err := service.SyncWithCapture(a.ctx, uid)
 	if err != nil {
 		return nil, err
 	}
 
 	return syncResult, nil
+}
+
+// CancelCapture 取消正在进行的抓包等待
+func (a *App) CancelCapture() {
+	service.CancelCapture()
 }
 
 // ImportRecords 导入外部抽卡记录

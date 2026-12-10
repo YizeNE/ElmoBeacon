@@ -10,7 +10,7 @@ import (
 )
 
 func NewHttpClient() (*http.Client, error) {
-	proxyURL, err := getSystemProxy()
+	proxyURL, err := GetSystemProxy()
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +31,7 @@ func NewHttpClient() (*http.Client, error) {
 
 // NewDownloadClient 创建专用于大文件下载的 HTTP client
 func NewDownloadClient() (*http.Client, error) {
-	proxyURL, err := getSystemProxy()
+	proxyURL, err := GetSystemProxy()
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,8 @@ func parseProxyServer(proxyServer string) string {
 	return proxyServer
 }
 
-func getSystemProxy() (*url.URL, error) {
+// GetSystemProxy 读取 Windows 当前用户的系统代理设置（若已启用）。
+func GetSystemProxy() (*url.URL, error) {
 	key, err := registry.OpenKey(
 		registry.CURRENT_USER,
 		`Software\Microsoft\Windows\CurrentVersion\Internet Settings`,

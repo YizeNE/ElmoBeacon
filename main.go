@@ -4,6 +4,7 @@ import (
 	"ElmoBeacon/db"
 	"ElmoBeacon/handler"
 	"ElmoBeacon/logger"
+	"ElmoBeacon/service"
 	"embed"
 	"github.com/rs/zerolog/log"
 	"github.com/wailsapp/wails/v2"
@@ -20,6 +21,8 @@ var assets embed.FS
 func main() {
 	logger.InitLogger()
 	db.InitDB()
+	// 恢复上次异常退出遗留的系统代理配置
+	service.RecoverProxyState()
 	userConfigDir, err := os.UserConfigDir()
 	if err != nil {
 		log.Panic().Err(err).Msg("Could not get user config dir")
@@ -38,7 +41,8 @@ func main() {
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},
-		OnStartup: app.Startup,
+		OnStartup:  app.Startup,
+		OnShutdown: app.Shutdown,
 		Bind: []interface{}{
 			app,
 		},

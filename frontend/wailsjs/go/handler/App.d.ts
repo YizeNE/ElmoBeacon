@@ -5,6 +5,8 @@ import {handler} from '../models';
 import {model} from '../models';
 import {service} from '../models';
 
+export function CancelCapture():Promise<void>;
+
 export function CancelUpdate():Promise<void>;
 
 export function DeleteUser(arg1:number):Promise<void>;
@@ -27,6 +29,6 @@ export function SelectFilePath():Promise<string>;
 
 export function SetSetting(arg1:string,arg2:string):Promise<void>;
 
-export function SyncRecords(arg1:number,arg2:string):Promise<service.SyncResult>;
+export function SyncRecords(arg1:number):Promise<service.SyncResult>;
 
 export function UpdateTo(arg1:string):Promise<void>;
