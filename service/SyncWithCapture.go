@@ -275,14 +275,21 @@ func ShutdownCapture() {
 	}
 }
 
-// RecoverProxyState 在应用启动时恢复上次异常退出遗留的系统代理配置。
+// RecoverProxyState 在应用启动时恢复上次异常退出遗留的系统代理配置，
+// 并清理早期版本遗留的凭证缓存文件（凭证已改为存储在 user 表）。
 func RecoverProxyState() {
 	statePath, err := proxyStatePath()
-	if err != nil {
-		return
+	if err == nil {
+		if err := capture.Restore(statePath); err != nil {
+			log.Error().Err(err).Msg("failed to recover stale system proxy state")
+		}
 	}
-	if err := capture.Restore(statePath); err != nil {
-		log.Error().Err(err).Msg("failed to recover stale system proxy state")
-		return
+
+	// 早期开发版本把凭证缓存存为 JSON 文件，其中含明文令牌，迁移后应删除
+	if dir, err := captureConfigDir(); err == nil {
+		legacyCache := filepath.Join(dir, "token-cache.json")
+		if err := os.Remove(legacyCache); err != nil && !os.IsNotExist(err) {
+			log.Warn().Err(err).Msg("failed to remove legacy token cache file")
+		}
 	}
 }
