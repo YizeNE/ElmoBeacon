@@ -16,16 +16,16 @@
 ## Requirements
 
 - GF2 client
-- Fiddler
 - Go 1.18+ (dev only)
 - Wails v2 CLI (dev only)
 - Node.js 18+ (dev only)
 
 ## Usage Guide
 
-1. Since local game logs no longer store access tokens, you need to use a packet capture tool. Download [Fiddler](https://api.getfiddler.com/fc/latest) (by default Fiddler captures only HTTP, so you need to configure it to capture HTTPS as well – see [this reference](https://developer.aliyun.com/article/1342462)).
-2. After configuring Fiddler, ensure it is running, then view your gacha history in the game. Fiddler will show a record with a Host like `gf2-gacha-record-xxx` and a URL like `/list?xxx`. Right-click this record, select **Save > Selected Sessions > as Text**, and save it locally.
-3. Open this software, click "Sync Records", enter **your own UID**, and select the record file saved in step 2 to start retrieving your gacha history. (**⚠ The local record has a validity period; please repeat step 2 periodically to refresh it.**)
+1. Open this software, click "Sync Records", enter **your own UID** and click "Start Sync" (**⚠ the first sync will ask to install the capture certificate; choose "Yes" — it is installed for the current user only**).
+2. When credentials are missing or expired, **click "Start Sync" first**, then keep the game running and **open the gacha record page in the game**. The tool performs built-in HTTPS packet capture automatically and pulls your gacha records from the server. (**⚠ The system proxy is changed temporarily during capture and restored automatically afterwards. If no request is captured for a long time, restart the game and try again.**)
+3. Captured credentials are stored per UID in the local database (the `user` table), so **later syncs reuse them without capturing again**. The tool re-captures automatically once the server rejects the credentials (**no manual action needed**). **Sync each account with its own UID; check "Force re-capture credentials" only if sync results stay wrong (e.g. always "no new records"), and make sure the UID matches the account currently logged into the game when capturing.**
+4. Once synchronization finishes you can view the statistics (the official server only keeps records for the last six months; sync regularly and keep your local records safe).
 
 ## Local Development
 
