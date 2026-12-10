@@ -126,7 +126,7 @@ export default {
             filePlaceholder: "Please select the record file to import",
             fileSelected: "File selected",
             browse: "Browse",
-            tips: "Currently only GFL2 HELP records are supported for import. Please do not select unrelated files to avoid data corruption.",
+            tips: "This option only imports records from other gacha tracking sources (currently GFL2 HELP); it cannot fetch new records — use \"Sync Records\" for that. Please do not select unrelated files to avoid data corruption.",
             cancel: "Cancel",
             startImport: "Start Import",
             importing: "Importing...",

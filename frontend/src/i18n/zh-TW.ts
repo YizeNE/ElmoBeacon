@@ -126,7 +126,7 @@ export default {
             filePlaceholder: "請選擇要匯入的記錄檔案",
             fileSelected: "已選擇檔案",
             browse: "瀏覽",
-            tips: "目前僅支援匯入GFL2 HELP的記錄，請勿選擇無關檔案以免造成資料損壞。",
+            tips: "該選項僅能從其他抽卡統計來源匯入記錄（目前支援 GFL2 HELP），不能用於取得新記錄；取得新記錄請使用「同步記錄」。請勿選擇無關檔案以免造成資料損壞。",
             cancel: "取消",
             startImport: "開始匯入",
             importing: "匯入中...",

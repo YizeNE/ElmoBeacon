@@ -124,7 +124,7 @@ export default {
             filePlaceholder: "가져올 기록 파일을 선택하세요",
             fileSelected: "파일 선택됨",
             browse: "찾아보기",
-            tips: "현재 GFL2 HELP 기록만 가져올 수 있습니다. 데이터 손상을 방지하기 위해 관련 없는 파일을 선택하지 마세요.",
+            tips: "이 옵션은 다른 가챠 통계 도구의 기록만 가져올 수 있습니다(현재는 GFL2 HELP). 새 기록은 가져올 수 없으며, 새 기록은 \"기록 동기화\"를 사용하세요. 관련 없는 파일을 선택하지 마세요.",
             cancel: "취소",
             startImport: "가져오기 시작",
             importing: "가져오는 중...",
