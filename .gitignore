@@ -8,6 +8,9 @@ proto
 
 *.db
 *.log
-*_test.go
 
 package-lock.json
+
+# DSH 会话产物
+.gocache
+.dsh-acl-recovery
