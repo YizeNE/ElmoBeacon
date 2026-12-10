@@ -24,6 +24,11 @@ func (a *App) ClearTokenCache() error {
 	return service.ClearTokenCache()
 }
 
+// GetUserTokenStatus 查询本地是否已保存该 UID 的抓包凭证
+func (a *App) GetUserTokenStatus(uid uint64) (service.UserTokenStatus, error) {
+	return service.GetUserTokenStatus(uid), nil
+}
+
 // ImportRecords 导入外部抽卡记录
 func (a *App) ImportRecords(uid uint64, server string, importData service.ImportFile) (*service.ImportResult, error) {
 	importResult, err := service.ImportRecords(uid, server, importData)

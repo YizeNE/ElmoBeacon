@@ -44,8 +44,15 @@ export default {
             title: 'Synchronize Records',
             tip: 'Pull records from the server and stops when it matches the latest record in the local database'
         },
-        loading: '',
         status: {
+            capture: {
+                preparing: "캡처 환경을 준비하는 중...",
+                certPrompt: "팝업에서 인증서 설치를 허용해 주세요...",
+                waiting: "대기 중... 게임에서 가챠 기록 페이지를 열어 주세요",
+                captured: "요청을 수집했습니다. 동기화 중...",
+                usingCache: "저장된 인증 정보로 동기화 중...",
+                tokenExpired: "저장된 인증 정보가 만료되었습니다. 캡처를 다시 시작합니다..."
+            },
             checkingUser: "사용자 정보 확인 중...",
             readingPoolTypes: "카드풀 유형 불러오는 중...",
             fetchingPool: {
@@ -71,6 +78,36 @@ export default {
                 cn: 'Synchronization Error(CN)',
                 os: 'Synchronization Error(OS)'
             }
+        },
+        dialog: {
+            title: "기록 동기화",
+            uid: "UID",
+            uidPlaceholder: "UID를 입력하세요",
+            steps: "단계",
+            step1: "첫 동기화에서는 캡처 인증서 설치 확인창이 나타나므로 \"예\"를 선택하세요",
+            step2: "인증 정보가 없거나 거부되면 자동으로 캡처합니다: 먼저 \"동기화 시작\"을 클릭한 다음 게임에서 가챠 기록 페이지를 열어 주세요 (UID는 현재 로그인된 계정을 입력)",
+            step3: "인증 정보는 UID 단위로 로컬 DB에 저장되고 자동 갱신됩니다. 계정마다 각각의 UID로 동기화하면 반복 캡처가 필요 없습니다",
+            recapture: "인증 정보 강제 재수집",
+            recaptureHint: "만료 시 자동 재수집되므로 기본적으로 체크할 필요가 없습니다. 동기화 결과가 계속 이상하면(항상 '없음' 표시 등) 체크하여 인증 정보를 강제로 갱신하세요",
+            tokenSaved: "로컬에 인증 정보가 저장되어 있습니다({server}); 이번 동기화는 이를 사용합니다",
+            tokenMissing: "로컬 인증 정보가 없습니다. 이번 동기화는 자동으로 캡처합니다",
+            cancel: "취소",
+            startSync: "동기화 시작",
+            syncing: "동기화 중...",
+            cancelling: "취소 중...",
+            uidRequired: "UID는 필수입니다",
+            syncError: "동기화 오류"
+        },
+        error: {
+            timeout: "시간 초과: 가챠 요청을 수집하지 못했습니다. 게임이 실행 중인지 확인하고 가챠 기록 페이지를 연 후 다시 시도하세요",
+            certDeclined: "인증서 설치가 거부되어 동기화를 계속할 수 없습니다",
+            certInstall: "캡처 인증서 설치에 실패했습니다",
+            alreadyRunning: "이미 동기화 작업이 실행 중입니다",
+            startFailed: "캡처 서비스 시작에 실패했습니다",
+            proxyFailed: "시스템 프록시 일시 변경에 실패했습니다",
+            unsupported: "이 가챠 API의 서버를 식별할 수 없습니다",
+            gameLog: "게임 로그를 찾을 수 없습니다. 먼저 게임을 한 번 실행하세요",
+            token: "인증 정보가 서버에서 거부되었습니다. 다시 수집한 후 재시도하세요"
         }
     },
     import: {

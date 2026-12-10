@@ -46,9 +46,16 @@ export default {
             title: '同步記錄',
             tip: '從伺服器拉取抽卡記錄，匹配到本地數據庫最新記錄後停止'
         },
-        loading: '',
         status: {
-            checkingUser: "正在驗證使用者資訊...",
+            "capture": {
+                "preparing": "正在準備抓包環境...",
+                "certPrompt": "請在彈出的視窗中允許安裝憑證...",
+                "waiting": "監聽中，請在遊戲內開啟抽卡紀錄頁面...",
+                "captured": "已擷取請求，正在同步...",
+                "usingCache": "正在使用已保存的憑證同步...",
+                "tokenExpired": "已保存的憑證已失效，重新進入抓包..."
+            },
+            "checkingUser": "正在驗證使用者資訊...",
             readingPoolTypes: "正在取得卡池類型...",
             fetchingPool: {
                 1: "正在同步常規採購紀錄...",
@@ -78,17 +85,31 @@ export default {
             "title": "同步記錄",
             "uid": "UID",
             "uidPlaceholder": "請輸入您的UID",
-            "gameDataDir": "檔案目錄",
-            "gameDataDirPlaceholder": "請選擇檔案目錄",
-            "browse": "瀏覽",
-            "tips": "請選擇包含用戶憑證的檔案目錄。",
+            "steps": "操作步驟",
+            "step1": "首次同步會彈窗請求安裝抓包憑證，選擇「是」即可",
+            "step2": "憑證缺失或被拒絕時會自動抓包：先點擊「開始同步」，再在遊戲內開啟抽卡紀錄頁面（UID 請填遊戲當前登入的帳號）",
+            "step3": "憑證按 UID 保存在本地資料庫並自動續期；多個帳號請用各自的 UID 分別同步，無需重複抓包",
+            "recapture": "強制重新抓取憑證",
+            "recaptureHint": "憑證過期會自動重新抓取，一般無需勾選；若同步結果長期異常（如一直顯示無新增），可勾選以強制刷新憑證",
+            "tokenSaved": "本地已保存憑證（{server}），本次同步將直接使用",
+            "tokenMissing": "本地暫無憑證，本次同步將自動進入抓包",
             "cancel": "取消",
             "startSync": "開始同步",
             "syncing": "同步中...",
+            "cancelling": "正在取消...",
             "uidRequired": "UID不能為空",
-            "dirRequired": "檔案目錄不能為空",
-            "syncError": "同步錯誤",
-            "selectDirError": "選擇目錄失敗"
+            "syncError": "同步錯誤"
+        },
+        error: {
+            "timeout": "等待逾時：未擷取到抽卡請求。請確認遊戲已啟動，並在遊戲內開啟抽卡紀錄頁面後重試",
+            "certDeclined": "未同意安裝抓包憑證，無法繼續同步",
+            "certInstall": "抓包憑證安裝失敗",
+            "alreadyRunning": "已有同步任務正在進行中",
+            "startFailed": "抓包服務啟動失敗",
+            "proxyFailed": "暫時修改系統代理失敗，請檢查系統代理設定",
+            "unsupported": "無法識別該抽卡介面對應的伺服器",
+            "gameLog": "未找到遊戲日誌，請先啟動一次遊戲再同步",
+            "token": "憑證被伺服器拒絕，請重新擷取後重試"
         }
     },
     import: {

@@ -87,6 +87,7 @@ export namespace model {
 	    server: string;
 	    gameDataDir: string;
 	    lastBBSToken: string;
+	    gachaRecordUrl: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new User(source);
@@ -99,6 +100,7 @@ export namespace model {
 	        this.server = source["server"];
 	        this.gameDataDir = source["gameDataDir"];
 	        this.lastBBSToken = source["lastBBSToken"];
+	        this.gachaRecordUrl = source["gachaRecordUrl"];
 	    }
 	}
 
@@ -226,6 +228,20 @@ export namespace service {
 		    }
 		    return a;
 		}
+	}
+	export class UserTokenStatus {
+	    hasToken: boolean;
+	    server: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new UserTokenStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.hasToken = source["hasToken"];
+	        this.server = source["server"];
+	    }
 	}
 
 }

@@ -38,6 +38,10 @@ export function GetUserList() {
   return window['go']['handler']['App']['GetUserList']();
 }
 
+export function GetUserTokenStatus(arg1) {
+  return window['go']['handler']['App']['GetUserTokenStatus'](arg1);
+}
+
 export function GetVersion() {
   return window['go']['handler']['App']['GetVersion']();
 }

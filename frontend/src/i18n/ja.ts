@@ -44,8 +44,15 @@ export default {
             title: 'Synchronize Records',
             tip: 'Pull records from the server and stops when it matches the latest record in the local database'
         },
-        loading: '',
         status: {
+            capture: {
+                preparing: "キャプチャ環境を準備しています...",
+                certPrompt: "ポップアップで証明書のインストールを許可してください...",
+                waiting: "待機中... ゲーム内でガチャ記録ページを開いてください",
+                captured: "リクエストを取得しました。同期中...",
+                usingCache: "保存済みの認証情報で同期中...",
+                tokenExpired: "保存済みの認証情報が無効です。キャプチャを再開します..."
+            },
             checkingUser: "ユーザー情報を確認中...",
             readingPoolTypes: "カードプールタイプを取得中...",
             fetchingPool: {
@@ -71,6 +78,36 @@ export default {
                 cn: 'Synchronization Error(CN)',
                 os: 'Synchronization Error(OS)'
             }
+        },
+        dialog: {
+            title: "記録を同期",
+            uid: "UID",
+            uidPlaceholder: "UIDを入力してください",
+            steps: "手順",
+            step1: "初回同期時はキャプチャ証明書のインストール確認が出るので「はい」を選択してください",
+            step2: "認証情報が無い/拒否された場合は自動的にキャプチャします：まず「同期開始」をクリックしてから、ゲーム内でガチャ記録ページを開いてください（UID は現在ログイン中のアカウントを入力）",
+            step3: "認証情報は UID 単位でローカルDBに保存され自動更新されます。アカウントごとに別の UID で同期すれば、繰り返しキャプチャする必要はありません",
+            recapture: "認証情報を強制的に再取得",
+            recaptureHint: "失効時は自動で再取得されるので基本チェック不要。同期結果が常に不正常（新規なしと表示される等）の場合にチェックして認証情報を強制更新してください",
+            tokenSaved: "ローカルに認証情報が保存済み（{server}）、今回の同期はそれを使用します",
+            tokenMissing: "ローカルに認証情報がありません。今回の同期は自動的にキャプチャします",
+            cancel: "キャンセル",
+            startSync: "同期開始",
+            syncing: "同期中...",
+            cancelling: "キャンセル中...",
+            uidRequired: "UIDは必須です",
+            syncError: "同期エラー"
+        },
+        error: {
+            timeout: "タイムアウト：ガチャリクエストをキャプチャできませんでした。ゲームが起動しているか確認し、ガチャ記録ページを開いて再試してください",
+            certDeclined: "証明書のインストールが拒否されたため、同期を続行できません",
+            certInstall: "キャプチャ証明書のインストールに失敗しました",
+            alreadyRunning: "既に同期タスクが実行中です",
+            startFailed: "キャプチャサービスの起動に失敗しました",
+            proxyFailed: "システムプロキシの一時変更に失敗しました",
+            unsupported: "このガチャAPIのサーバーを特定できませんでした",
+            gameLog: "ゲームログが見つかりません。先にゲームを一度起動してください",
+            token: "認証情報がサーバーに拒否されました。再取得して再試行してください"
         }
     },
     import: {

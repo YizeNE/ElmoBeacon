@@ -16,6 +16,24 @@ type UserToken struct {
 	Authorization string
 }
 
+// UserTokenStatus 是前端展示用的凭证状态。
+type UserTokenStatus struct {
+	HasToken bool   `json:"hasToken"`
+	Server   string `json:"server"`
+}
+
+// GetUserTokenStatus 查询该 UID 本地是否已保存可用凭证。
+// 与同步时的判断逻辑保持一致（唯一服务器且凭证字段完整）。
+func GetUserTokenStatus(uid uint64) UserTokenStatus {
+	if uid == 0 {
+		return UserTokenStatus{}
+	}
+	if tok, ok := loadUserToken(uid); ok {
+		return UserTokenStatus{HasToken: true, Server: tok.Server}
+	}
+	return UserTokenStatus{}
+}
+
 // loadUserToken 读取该 UID 的缓存凭证。
 // 仅当 UID 在本地库中唯一对应一个服务器且该行存有凭证时返回 true。
 func loadUserToken(uid uint64) (UserToken, bool) {

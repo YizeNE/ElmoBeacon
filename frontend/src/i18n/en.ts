@@ -46,9 +46,16 @@ export default {
             title: 'Synchronize Records',
             tip: 'Pull records from the server and stops when it matches the latest record in the local database'
         },
-        loading: '',
         status: {
-            checkingUser: "Verifying user information...",
+            "capture": {
+                "preparing": "Preparing capture environment...",
+                "certPrompt": "Please allow the certificate installation in the popup window...",
+                "waiting": "Listening... please open the gacha record page in the game",
+                "captured": "Request captured, synchronizing...",
+                "usingCache": "Syncing with saved credentials...",
+                "tokenExpired": "Saved credentials expired; restarting capture..."
+            },
+            "checkingUser": "Verifying user information...",
             readingPoolTypes: "Fetching pool types...",
             fetchingPool: {
                 1: "Synchronizing Standard Procurement records...",
@@ -78,17 +85,31 @@ export default {
             "title": "Sync Record",
             "uid": "UID",
             "uidPlaceholder": "Please enter your UID",
-            "gameDataDir": "File Directory",
-            "gameDataDirPlaceholder": "Please select file directory",
-            "browse": "Browse",
-            "tips": "Please select the directory containing the user token.",
+            "steps": "Steps",
+            "step1": "The first sync asks to install the capture certificate; choose \"Yes\"",
+            "step2": "When credentials are missing or rejected, the tool captures automatically: click \"Start Sync\" FIRST, then open the gacha record page in the game (make sure the UID matches the account currently logged into the game)",
+            "step3": "Credentials are stored per UID in the local database and renewed automatically; sync each account with its own UID — no repeated capturing needed",
+            "recapture": "Force re-capture credentials",
+            "recaptureHint": "Expired credentials are re-captured automatically — usually no need to check this. Check it if sync results stay wrong (e.g. always \"no new records\") to force a credential refresh",
+            "tokenSaved": "Credentials saved locally ({server}); this sync will use them directly",
+            "tokenMissing": "No local credentials yet; this sync will capture automatically",
             "cancel": "Cancel",
             "startSync": "Start Sync",
             "syncing": "Syncing...",
+            "cancelling": "Cancelling...",
             "uidRequired": "UID cannot be empty",
-            "dirRequired": "File directory cannot be empty",
-            "syncError": "Sync Error",
-            "selectDirError": "Failed to select directory"
+            "syncError": "Sync Error"
+        },
+        error: {
+            "timeout": "Timed out: no gacha request captured. Make sure the game is running and open the gacha record page, then try again",
+            "certDeclined": "Certificate installation was declined; sync cannot continue",
+            "certInstall": "Failed to install the capture certificate",
+            "alreadyRunning": "A sync task is already running",
+            "startFailed": "Failed to start the capture service",
+            "proxyFailed": "Failed to temporarily change the system proxy",
+            "unsupported": "Unable to determine the server for this gacha API",
+            "gameLog": "Game log not found; launch the game once before syncing",
+            "token": "The credentials were rejected by the server; re-capture and try again"
         }
     },
     import: {

@@ -23,6 +23,8 @@ export function GetSetting(arg1:string):Promise<string>;
 
 export function GetUserList():Promise<Array<model.User>>;
 
+export function GetUserTokenStatus(arg1:number):Promise<service.UserTokenStatus>;
+
 export function GetVersion():Promise<string>;
 
 export function ImportRecords(arg1:number,arg2:string,arg3:service.ImportFile):Promise<service.ImportResult>;

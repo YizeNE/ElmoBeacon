@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { SyncRecords, CancelCapture } from "../../wailsjs/go/handler/App";
+import { SyncRecords, CancelCapture, ClearTokenCache, GetUserTokenStatus } from "../../wailsjs/go/handler/App";
 import { useI18n } from "vue-i18n";
 import { useUserStore } from "../store/userStore.ts";
 import { usePoolStore } from "../store/poolStore.ts";
 import { service } from "../../wailsjs/go/models.ts";
 import { NotifyError, NotifySuccess } from "../utils/notify.ts";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { EventsOn, EventsOff } from "../../wailsjs/runtime/runtime";
 
 const { t } = useI18n()
@@ -17,7 +17,30 @@ const dialogVisible = ref(false)
 const running = ref(false)
 const statusText = ref('')
 const formData = ref({
-  uid: ''
+  uid: '',
+  recapture: false
+})
+const tokenStatus = ref<service.UserTokenStatus | null>(null)
+
+// 查询本地凭证状态（与后端同步时的判断一致）
+const refreshTokenStatus = async () => {
+  const uid = parseInt(formData.value.uid)
+  if (!uid || Number.isNaN(uid)) {
+    tokenStatus.value = null
+    return
+  }
+  try {
+    tokenStatus.value = await GetUserTokenStatus(uid)
+  } catch {
+    tokenStatus.value = null
+  }
+}
+
+// UID 变化时防抖刷新凭证状态
+let statusTimer: ReturnType<typeof setTimeout> | undefined
+watch(() => formData.value.uid, () => {
+  clearTimeout(statusTimer)
+  statusTimer = setTimeout(refreshTokenStatus, 300)
 })
 
 // 同步处理函数
@@ -42,6 +65,7 @@ const mapError = (err: unknown): string => {
     'capture.proxy': t('sync.error.proxyFailed'),
     'capture.unsupported': t('sync.error.unsupported'),
     'capture.gamelog': t('sync.error.gameLog'),
+    'capture.token': t('sync.error.token'),
   }
   return errorMap[code] ?? code
 }
@@ -57,7 +81,9 @@ const syncRecords = () => {
       formData.value.uid = '';
     }
   }
+  formData.value.recapture = false
   dialogVisible.value = true
+  refreshTokenStatus()
 }
 
 // 提交同步：启动内置抓包，等待游戏发起抽卡请求后自动同步
@@ -70,6 +96,18 @@ const handleSubmit = async () => {
   running.value = true
   statusText.value = t('sync.status.capture.preparing')
 
+  // 勾选了“强制重新抓取凭证”时先清除本地缓存
+  if (formData.value.recapture) {
+    try {
+      await ClearTokenCache()
+      await refreshTokenStatus()
+    } catch (err) {
+      NotifyError(t('sync.dialog.syncError'), String(err))
+      running.value = false
+      return
+    }
+  }
+
   // 监听后端同步/抓包状态事件
   EventsOn("sync:status", (statusKey: string) => {
     const text = t(statusKey)
@@ -81,6 +119,7 @@ const handleSubmit = async () => {
   try {
     const syncResult = await SyncRecords(parseInt(formData.value.uid))
     handleSyncResult(syncResult)
+    refreshTokenStatus()   // 同步后凭证状态可能已变化（新抓取/被清除）
 
     // 处理用户切换逻辑
     if (syncResult.Id === userStore.userId) {
@@ -153,6 +192,18 @@ const handleCancel = async () => {
             :disabled="running" />
         </div>
 
+        <!-- 本地凭证状态 -->
+        <div v-if="tokenStatus" class="flex items-center gap-2.5 text-sm rounded-lg px-4 py-3"
+          :class="tokenStatus.hasToken ? 'bg-green-500/10' : 'bg-amber-500/10'">
+          <span class="w-2.5 h-2.5 rounded-full flex-shrink-0"
+            :class="tokenStatus.hasToken ? 'bg-green-400' : 'bg-amber-400'"></span>
+          <p class="text-gray-300 leading-relaxed">
+            {{ tokenStatus.hasToken
+              ? $t('sync.dialog.tokenSaved', { server: $t(`server.${tokenStatus.server}`) })
+              : $t('sync.dialog.tokenMissing') }}
+          </p>
+        </div>
+
         <!-- 操作步骤 -->
         <div class="bg-white/10 border-l-4 border-[var(--theme-to)] p-4 rounded">
           <p class="text-gray-200 text-sm font-medium mb-2">{{ $t('sync.dialog.steps') }}</p>
@@ -161,6 +212,17 @@ const handleCancel = async () => {
             <li>{{ $t('sync.dialog.step2') }}</li>
             <li>{{ $t('sync.dialog.step3') }}</li>
           </ol>
+        </div>
+
+        <!-- 强制重新抓取 -->
+        <div class="space-y-1.5">
+          <label class="flex items-center gap-2 text-gray-300 text-sm cursor-pointer select-none"
+            :class="running ? 'opacity-50 pointer-events-none' : ''">
+            <input type="checkbox" v-model="formData.recapture"
+              class="w-4 h-4 rounded accent-[var(--theme-to)] cursor-pointer" />
+            <span>{{ $t('sync.dialog.recapture') }}</span>
+          </label>
+          <p class="text-gray-400 text-xs leading-relaxed pl-6">{{ $t('sync.dialog.recaptureHint') }}</p>
         </div>
 
         <!-- 抓包状态 -->
